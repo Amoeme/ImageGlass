@@ -1,0 +1,47 @@
+pkgname=imageglass-personal
+pkgver=10.1.0.1221
+pkgrel=1
+pkgdesc='Personal Linux build of ImageGlass'
+arch=('x86_64')
+url='https://github.com/Amoeme/ImageGlass'
+license=('GPL3')
+depends=(
+  'glibc'
+  'gcc-libs'
+  'fontconfig'
+  'freetype2'
+  'libpng'
+  'zlib'
+  'bzip2'
+  'expat'
+  'brotli'
+  'libgomp'
+  'libx11'
+  'libxrandr'
+  'libxcursor'
+  'libxi'
+  'libxfixes'
+  'libxrender'
+  'libxext'
+  'libxcb'
+)
+source=('ImageGlass-Personal-linux-x64.tar.gz')
+sha256sums=("${IMAGEGLASS_ARCHIVE_SHA256:?Set IMAGEGLASS_ARCHIVE_SHA256 to the archive SHA-256}")
+
+package() {
+  install -d "$pkgdir/opt/imageglass-personal"
+  tar -xzf "$srcdir/ImageGlass-Personal-linux-x64.tar.gz" -C "$pkgdir/opt/imageglass-personal"
+
+  # NativeAOT debug artifacts are not needed at runtime and are intentionally
+  # excluded from the installed package.
+  find "$pkgdir/opt/imageglass-personal" -type f \( -name '*.dbg' -o -name '*.pdb' \) -delete
+
+  install -Dm755 "$startdir/imageglass-personal" \
+    "$pkgdir/usr/bin/imageglass-personal"
+  install -Dm644 "$startdir/imageglass-personal.desktop" \
+    "$pkgdir/usr/share/applications/imageglass-personal.desktop"
+  install -Dm644 "$startdir/../../source/__assets/linux/flatpak/io.github.d2phap.imageglass.png" \
+    "$pkgdir/usr/share/icons/hicolor/512x512/apps/imageglass-personal.png"
+  install -Dm644 "$startdir/../../LICENSE" \
+    "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
