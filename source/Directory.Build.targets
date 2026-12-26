@@ -12,6 +12,10 @@
     <FileVersion>$(IgVersion)</FileVersion>
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(ImageGlassPersonalBuild)' == 'true'">
+    <DefineConstants>$(DefineConstants);IMAGEGLASS_PERSONAL_BUILD</DefineConstants>
+  </PropertyGroup>
+
 
   <!-- Inline task: writes the C# source file without XML-escaped code -->
   <UsingTask TaskName="_GenerateVersionFile"
