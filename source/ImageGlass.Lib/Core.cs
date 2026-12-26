@@ -254,7 +254,11 @@ public static class Core
     /// <summary>
     /// Whether Pro features are unlocked (a valid license is active).
     /// </summary>
+    #if IMAGEGLASS_PERSONAL_BUILD
+    public static bool IsProEnabled => true;
+    #else
     public static bool IsProEnabled => AppLicense is not null;
+    #endif
 
 
     /// <summary>
