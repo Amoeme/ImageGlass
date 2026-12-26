@@ -1,0 +1,70 @@
+
+name: ImageGlass Personal Linux Build
+
+on:
+  push:
+    branches:
+      - custom
+    paths:
+      - "source/**"
+      - ".github/workflows/personal-linux.yml"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux-x64:
+    name: Linux x64 NativeAOT
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "11.0.x"
+
+      - name: Install NativeAOT dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang zlib1g-dev
+
+      - name: Publish ImageGlass
+        working-directory: source
+        env:
+          OUTPUT_DIR: ${{ runner.temp }}/ImageGlass-linux-x64
+        run: |
+          rm -rf "$OUTPUT_DIR"
+
+          dotnet publish ImageGlass.Linux/ImageGlass.Linux.csproj \
+            -c Release \
+            -r linux-x64 \
+            -p:Platform=x64 \
+            -p:ImageGlassPersonalBuild=true \
+            -p:PublishAot=true \
+            -p:PublishSingleFile=true \
+            -p:PublishTrimmed=true \
+            --self-contained true \
+            -o "$OUTPUT_DIR"
+
+          cp -a __assets/__app/. "$OUTPUT_DIR/"
+
+          # Windows-only file association icons are unnecessary on Linux.
+          rm -rf "$OUTPUT_DIR/_ext_icons"
+
+          test -x "$OUTPUT_DIR/ImageGlass"
+
+          tar -C "$OUTPUT_DIR" \
+            -czf "$GITHUB_WORKSPACE/ImageGlass-Personal-linux-x64.tar.gz" .
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ImageGlass-Personal-linux-x64
+          path: ImageGlass-Personal-linux-x64.tar.gz
+          if-no-files-found: error
+          retention-days: 14
